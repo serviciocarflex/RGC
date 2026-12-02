@@ -392,7 +392,12 @@ button[type="submit"]:disabled { opacity: .6; cursor: not-allowed; }
 
         <div class="input-group">
             <span>Tipo de contrato</span>
-            <input id="tipoContrato" type="text" placeholder="Ej: Rent a Car / Leasing / Flota" required>
+            <select id="tipoContrato" required>
+                <option value="">Seleccione tipo de contrato</option>
+                <option value="Leasing Operativo">Leasing Operativo</option>
+                <option value="RAC">RAC</option>
+                <option value="Renting">Renting</option>
+            </select>
         </div>
 
         <div class="input-group">
