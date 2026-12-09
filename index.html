@@ -107,6 +107,69 @@ textarea {
     grid-column: 1 / 3;
 }
 
+/* ── OTS LIGADAS ── */
+.extra-ots-box {
+    margin-top: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.extra-ot-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.extra-ot-row input {
+    padding: 10px 12px;
+    font-size: 14px;
+}
+
+.rm-ot-btn {
+    flex: 0 0 38px;
+    height: 38px;
+    border: none;
+    border-radius: 10px;
+    background: #fef2f2;
+    color: #b91c1c;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background .2s;
+}
+
+.rm-ot-btn:hover {
+    background: #fee2e2;
+}
+
+.add-ot-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 8px;
+    padding: 8px 14px;
+    border: 2px dashed var(--primary);
+    border-radius: 10px;
+    background: #fff7ed;
+    color: var(--primary);
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background .2s, border-color .2s;
+}
+
+.add-ot-btn:hover {
+    background: #ffedd5;
+    border-color: var(--primary-dark);
+}
+
+.ot-help {
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 6px;
+}
+
 .file-section {
     grid-column: 1 / 3;
     padding: 18px;
@@ -364,7 +427,7 @@ button[type="submit"]:disabled { opacity: .6; cursor: not-allowed; }
         <div class="success-icon">✅</div>
         <h3>¡Informe enviado!</h3>
         <p>La solicitud RGC fue generada correctamente.</p>
-        <p style="color:var(--muted);font-size:13px;">OT N°</p>
+        <p style="color:var(--muted);font-size:13px;">OT Principal / Ligadas</p>
         <div class="ot-label" id="success-ot">—</div>
         <br>
         <button id="btn-volver">← Nueva solicitud</button>
@@ -373,8 +436,17 @@ button[type="submit"]:disabled { opacity: .6; cursor: not-allowed; }
     <form id="form" class="form-grid">
 
         <div class="input-group">
-            <span>N° OT</span>
+            <span>N° OT Principal</span>
             <input id="ot" type="text" placeholder="Ej: 32249" required autocomplete="off">
+
+            <div class="extra-ots-box" id="extra-ots-list"></div>
+
+            <button type="button" class="add-ot-btn" id="btn-add-ot">
+                ➕ Agregar OT ligada
+            </button>
+            <p class="ot-help">
+                La OT principal aporta los datos del vehículo e informe; las OTs ligadas suman sus ítems y montos.
+            </p>
         </div>
 
         <div class="input-group">
@@ -515,6 +587,34 @@ const correosSolicitantes = {
     "Daniel": "daniel.orellana@carflex.cl"
 };
 
+// ── OTs ligadas dinámicas ──
+let extraOtCount = 0;
+
+function updateExtraOtPlaceholders() {
+    const rows = document.querySelectorAll("#extra-ots-list .extra-ot-row input");
+    rows.forEach((inp, idx) => {
+        inp.placeholder = `OT ligada ${idx + 2} (Ej: 32255)`;
+    });
+}
+
+document.getElementById("btn-add-ot").addEventListener("click", () => {
+    extraOtCount++;
+    const row = document.createElement("div");
+    row.className = "extra-ot-row";
+    row.innerHTML = `
+        <input type="text" class="extra-ot-input" placeholder="OT ligada" autocomplete="off">
+        <button type="button" class="rm-ot-btn" title="Quitar OT ligada">✕</button>
+    `;
+
+    row.querySelector(".rm-ot-btn").addEventListener("click", () => {
+        row.remove();
+        updateExtraOtPlaceholders();
+    });
+
+    document.getElementById("extra-ots-list").appendChild(row);
+    updateExtraOtPlaceholders();
+});
+
 // Contador global de cajas (5 fijas al inicio)
 let totalBoxes = 5;
 
@@ -615,6 +715,16 @@ document.getElementById("form").addEventListener("submit", async e => {
     const cliente        = document.getElementById("cliente").value.trim();
     const comentarios    = document.getElementById("comentarios").value.trim();
 
+    const otsAdicionales = Array.from(
+        document.querySelectorAll("#extra-ots-list .extra-ot-input")
+    )
+        .map(inp => inp.value.trim())
+        .filter(Boolean);
+
+    // Evitar duplicar la OT principal o repetir OTs ligadas
+    const otsUnicasAdicionales = [...new Set(otsAdicionales)].filter(val => val !== ot);
+    const todasLasOts = [ot, ...otsUnicasAdicionales];
+
     // Recolectar TODAS las imágenes (fijas + dinámicas)
     const imagenes = Array.from(
         document.querySelectorAll("#file-grid .file-box input[type='file']")
@@ -636,6 +746,9 @@ document.getElementById("form").addEventListener("submit", async e => {
 
     const formData = new FormData();
     formData.append("ot", ot);
+    formData.append("otPrincipal", ot);
+    formData.append("otsAdicionales", JSON.stringify(otsUnicasAdicionales));
+    formData.append("todasLasOts", JSON.stringify(todasLasOts));
     formData.append("solicitante", solicitante);
     formData.append("correo", correo);
     formData.append("tipoContrato", tipoContrato);
@@ -659,10 +772,15 @@ document.getElementById("form").addEventListener("submit", async e => {
 
         if (!response.ok) throw new Error();
 
-        const otEnviada = ot;
+        const resumenOts = otsUnicasAdicionales.length
+            ? `${ot} (ligadas: ${otsUnicasAdicionales.join(", ")})`
+            : ot;
 
-        // Resetear formulario: eliminar cajas dinámicas y limpiar fijas
+        // Resetear formulario: limpiar OTs ligadas, eliminar cajas dinámicas y limpiar fijas
         document.getElementById("form").reset();
+        document.getElementById("extra-ots-list").innerHTML = "";
+        extraOtCount = 0;
+
         document.querySelectorAll("#file-grid .file-box").forEach((b, i) => {
             const n = i + 1;
             if (n > 5) {
@@ -680,7 +798,7 @@ document.getElementById("form").addEventListener("submit", async e => {
         document.getElementById("correoVisible").value = "";
         updateHelpText();
 
-        document.getElementById("success-ot").textContent = otEnviada;
+        document.getElementById("success-ot").textContent = resumenOts;
         document.getElementById("form").style.display = "none";
         document.getElementById("success-screen").style.display = "block";
 
