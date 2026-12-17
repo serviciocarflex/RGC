@@ -184,11 +184,17 @@ textarea {
     gap: 12px;
 }
 
+.pdf-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+}
+
 .file-box {
     position: relative;
     border: 2px solid var(--border);
     border-radius: 12px;
-    background: white;
+    background: #f9fafb;
     text-align: center;
     cursor: pointer;
     transition: border-color .2s, background .2s;
@@ -198,6 +204,13 @@ textarea {
     flex-direction: column;
     align-items: center;
     justify-content: center;
+    padding: 8px;
+}
+
+.pdf-box {
+    aspect-ratio: auto;
+    min-height: 125px;
+    background: #fff;
 }
 
 .file-box:hover {
@@ -207,6 +220,7 @@ textarea {
 
 .file-box.has-file {
     border-color: var(--primary);
+    background: #fff;
 }
 
 .file-box input[type="file"] {
@@ -223,25 +237,40 @@ textarea {
     cursor: pointer;
     display: block;
     font-size: 13px;
+    font-weight: 600;
     color: var(--text);
     pointer-events: none;
 }
 
+/* Vista previa centrada y sin recortar bordes importantes */
 .file-box .preview-img {
-    position: absolute;
-    inset: 0;
     width: 100%;
-    height: 100%;
-    object-fit: cover;
-    border-radius: 10px;
+    height: 76%;
+    object-fit: contain;
+    object-position: center;
+    border-radius: 8px;
     display: none;
     pointer-events: none;
+    margin: auto;
+    background: #f3f4f6;
+}
+
+.file-box.has-file .file-name {
+    margin-top: 4px;
+    font-size: 10px;
+    line-height: 1.2;
+    max-height: 24px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    width: 100%;
 }
 
 .file-box .label-wrap {
     display: flex;
     flex-direction: column;
     align-items: center;
+    justify-content: center;
     gap: 4px;
     pointer-events: none;
 }
@@ -257,7 +286,7 @@ textarea {
     width: 22px;
     height: 22px;
     border-radius: 50%;
-    background: rgba(0,0,0,.55);
+    background: rgba(0,0,0,.6);
     color: #fff;
     border: none;
     font-size: 12px;
@@ -267,6 +296,10 @@ textarea {
     display: none;
     z-index: 10;
     padding: 0;
+}
+
+.file-box .rm-btn:hover {
+    background: #dc2626;
 }
 
 .file-box.has-file .rm-btn {
@@ -350,7 +383,7 @@ button[type="submit"]:disabled { opacity: .6; cursor: not-allowed; }
 @media (max-width: 760px) {
     .form-grid { grid-template-columns: 1fr; }
     .file-section, .full-col, button[type="submit"], .msg { grid-column: 1; }
-    .file-grid { grid-template-columns: 1fr; }
+    .file-grid, .pdf-grid { grid-template-columns: 1fr; }
 }
 
 /* ── PANTALLA DE ÉXITO ── */
@@ -493,74 +526,119 @@ button[type="submit"]:disabled { opacity: .6; cursor: not-allowed; }
             <textarea id="comentarios" placeholder="Ingrese observaciones o comentarios adicionales sobre el daño (opcional)"></textarea>
         </div>
 
+        <!-- FOTOGRAFÍAS DEL DAÑO -->
         <div class="file-section">
             <div class="input-group">
                 <span>Fotografías del daño</span>
 
                 <div class="file-grid" id="file-grid">
-
                     <div class="file-box" id="box1">
-                        <img class="preview-img" id="prev1">
+                        <img class="preview-img" id="prev1" alt="Vista previa 1">
                         <div class="label-wrap">
                             <span class="ico">📷</span>
                             <label for="imagen1">Imagen 1</label>
                         </div>
-                        <input id="imagen1" type="file" accept=".jpg,.jpeg,.png,image/jpeg,image/png">
+                        <input id="imagen1" type="file" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp">
                         <button type="button" class="rm-btn" data-idx="1">✕</button>
                         <div class="file-name" id="name1">Sin archivo</div>
                     </div>
 
                     <div class="file-box" id="box2">
-                        <img class="preview-img" id="prev2">
+                        <img class="preview-img" id="prev2" alt="Vista previa 2">
                         <div class="label-wrap">
                             <span class="ico">📷</span>
                             <label for="imagen2">Imagen 2</label>
                         </div>
-                        <input id="imagen2" type="file" accept=".jpg,.jpeg,.png,image/jpeg,image/png">
+                        <input id="imagen2" type="file" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp">
                         <button type="button" class="rm-btn" data-idx="2">✕</button>
                         <div class="file-name" id="name2">Sin archivo</div>
                     </div>
 
                     <div class="file-box" id="box3">
-                        <img class="preview-img" id="prev3">
+                        <img class="preview-img" id="prev3" alt="Vista previa 3">
                         <div class="label-wrap">
                             <span class="ico">📷</span>
                             <label for="imagen3">Imagen 3</label>
                         </div>
-                        <input id="imagen3" type="file" accept=".jpg,.jpeg,.png,image/jpeg,image/png">
+                        <input id="imagen3" type="file" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp">
                         <button type="button" class="rm-btn" data-idx="3">✕</button>
                         <div class="file-name" id="name3">Sin archivo</div>
                     </div>
 
                     <div class="file-box" id="box4">
-                        <img class="preview-img" id="prev4">
+                        <img class="preview-img" id="prev4" alt="Vista previa 4">
                         <div class="label-wrap">
                             <span class="ico">📷</span>
                             <label for="imagen4">Imagen 4</label>
                         </div>
-                        <input id="imagen4" type="file" accept=".jpg,.jpeg,.png,image/jpeg,image/png">
+                        <input id="imagen4" type="file" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp">
                         <button type="button" class="rm-btn" data-idx="4">✕</button>
                         <div class="file-name" id="name4">Sin archivo</div>
                     </div>
 
                     <div class="file-box" id="box5">
-                        <img class="preview-img" id="prev5">
+                        <img class="preview-img" id="prev5" alt="Vista previa 5">
                         <div class="label-wrap">
                             <span class="ico">📷</span>
                             <label for="imagen5">Imagen 5</label>
                         </div>
-                        <input id="imagen5" type="file" accept=".jpg,.jpeg,.png,image/jpeg,image/png">
+                        <input id="imagen5" type="file" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp">
                         <button type="button" class="rm-btn" data-idx="5">✕</button>
                         <div class="file-name" id="name5">Sin archivo</div>
                     </div>
-
                 </div>
 
                 <button type="button" class="add-img-btn" id="btn-add-img">
                     ➕ Agregar imagen
                 </button>
                 <p class="file-help" id="file-help-text">
-                    Puede adjuntar imágenes en formato JPG o PNG. No son obligatorias.
+                    Puede adjuntar imágenes en formato JPG, PNG o WEBP (5 campos disponibles). No son obligatorias.
+                </p>
+            </div>
+        </div>
+
+        <!-- DOCUMENTOS PDF ADICIONALES (CONTINUACIÓN DEL INFORME) -->
+        <div class="file-section">
+            <div class="input-group">
+                <span>Documentos PDF adicionales (continuación del informe)</span>
+
+                <div class="pdf-grid" id="pdf-grid">
+                    <div class="file-box pdf-box" id="pdf-box1">
+                        <div class="label-wrap" id="pdf-label1">
+                            <span class="ico">📄</span>
+                            <label for="pdf1">PDF 1</label>
+                        </div>
+                        <input id="pdf1" type="file" accept=".pdf,application/pdf">
+                        <button type="button" class="rm-btn" data-pdf-idx="1">✕</button>
+                        <div class="file-name" id="pdf-name1">Sin archivo</div>
+                    </div>
+
+                    <div class="file-box pdf-box" id="pdf-box2">
+                        <div class="label-wrap" id="pdf-label2">
+                            <span class="ico">📄</span>
+                            <label for="pdf2">PDF 2</label>
+                        </div>
+                        <input id="pdf2" type="file" accept=".pdf,application/pdf">
+                        <button type="button" class="rm-btn" data-pdf-idx="2">✕</button>
+                        <div class="file-name" id="pdf-name2">Sin archivo</div>
+                    </div>
+
+                    <div class="file-box pdf-box" id="pdf-box3">
+                        <div class="label-wrap" id="pdf-label3">
+                            <span class="ico">📄</span>
+                            <label for="pdf3">PDF 3</label>
+                        </div>
+                        <input id="pdf3" type="file" accept=".pdf,application/pdf">
+                        <button type="button" class="rm-btn" data-pdf-idx="3">✕</button>
+                        <div class="file-name" id="pdf-name3">Sin archivo</div>
+                    </div>
+                </div>
+
+                <button type="button" class="add-img-btn" id="btn-add-pdf">
+                    ➕ Agregar PDF
+                </button>
+                <p class="file-help" id="pdf-help-text">
+                    Los PDF adjuntos se agregarán al final del informe como hojas de continuación (3 campos disponibles). No son obligatorios.
                 </p>
             </div>
         </div>
@@ -615,11 +693,36 @@ document.getElementById("btn-add-ot").addEventListener("click", () => {
     updateExtraOtPlaceholders();
 });
 
-// Contador global de cajas (5 fijas al inicio)
+// ── IMÁGENES ──
 let totalBoxes = 5;
 
-// ── Función para registrar eventos en una file-box ──
-function bindBox(idx) {
+function clearImageBox(box, idx, removeDynamic = false) {
+    const input     = document.getElementById("imagen" + idx);
+    const prev      = document.getElementById("prev" + idx);
+    const nameEl    = document.getElementById("name" + idx);
+    const labelWrap = box.querySelector(".label-wrap");
+
+    if (prev && prev.src && prev.src.startsWith("blob:")) {
+        URL.revokeObjectURL(prev.src);
+    }
+
+    if (removeDynamic && idx > 5) {
+        box.remove();
+        updateImageHelpText();
+        return;
+    }
+
+    if (input) input.value = "";
+    if (prev) {
+        prev.src = "";
+        prev.style.display = "none";
+    }
+    if (labelWrap) labelWrap.style.display = "";
+    if (nameEl) nameEl.textContent = "Sin archivo";
+    box.classList.remove("has-file");
+}
+
+function bindImageBox(idx) {
     const input     = document.getElementById("imagen" + idx);
     const box       = document.getElementById("box" + idx);
     const prev      = document.getElementById("prev" + idx);
@@ -629,35 +732,27 @@ function bindBox(idx) {
 
     input.addEventListener("change", function () {
         const archivo = this.files[0];
-        if (archivo) {
-            prev.src = URL.createObjectURL(archivo);
-            prev.style.display = "block";
-            labelWrap.style.display = "none";
-            nameEl.textContent = archivo.name;
-            box.classList.add("has-file");
+        if (!archivo) return;
+
+        if (prev.src && prev.src.startsWith("blob:")) {
+            URL.revokeObjectURL(prev.src);
         }
+
+        prev.src = URL.createObjectURL(archivo);
+        prev.style.display = "block";
+        labelWrap.style.display = "none";
+        nameEl.textContent = archivo.name;
+        box.classList.add("has-file");
     });
 
     rmBtn.addEventListener("click", function (e) {
         e.stopPropagation();
-        if (idx > 5) {
-            box.remove();
-            updateHelpText();
-        } else {
-            input.value = "";
-            prev.src = "";
-            prev.style.display = "none";
-            labelWrap.style.display = "";
-            nameEl.textContent = "Sin archivo";
-            box.classList.remove("has-file");
-        }
+        clearImageBox(box, idx, true);
     });
 }
 
-// ── Registrar las 5 cajas originales ──
-for (let i = 1; i <= 5; i++) bindBox(i);
+for (let i = 1; i <= 5; i++) bindImageBox(i);
 
-// ── Botón Agregar imagen ──
 document.getElementById("btn-add-img").addEventListener("click", () => {
     totalBoxes++;
     const idx = totalBoxes;
@@ -666,25 +761,97 @@ document.getElementById("btn-add-img").addEventListener("click", () => {
     box.className = "file-box";
     box.id = "box" + idx;
     box.innerHTML = `
-        <img class="preview-img" id="prev${idx}">
+        <img class="preview-img" id="prev${idx}" alt="Vista previa ${idx}">
         <div class="label-wrap">
             <span class="ico">📷</span>
             <label for="imagen${idx}">Imagen ${idx}</label>
         </div>
-        <input id="imagen${idx}" type="file" accept=".jpg,.jpeg,.png,image/jpeg,image/png">
+        <input id="imagen${idx}" type="file" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp">
         <button type="button" class="rm-btn" data-idx="${idx}">✕</button>
         <div class="file-name" id="name${idx}">Sin archivo</div>
     `;
 
     document.getElementById("file-grid").appendChild(box);
-    bindBox(idx);
-    updateHelpText();
+    bindImageBox(idx);
+    updateImageHelpText();
 });
 
-function updateHelpText() {
+function updateImageHelpText() {
     const total = document.querySelectorAll("#file-grid .file-box").length;
     document.getElementById("file-help-text").textContent =
-        `Puede adjuntar imágenes en formato JPG o PNG (${total} campo${total !== 1 ? "s" : ""} disponible${total !== 1 ? "s" : ""}). No son obligatorias.`;
+        `Puede adjuntar imágenes en formato JPG, PNG o WEBP (${total} campo${total !== 1 ? "s" : ""} disponible${total !== 1 ? "s" : ""}). No son obligatorias.`;
+}
+
+// ── PDFS ADICIONALES ──
+let totalPdfBoxes = 3;
+
+function clearPdfBox(box, idx, removeDynamic = false) {
+    const input     = document.getElementById("pdf" + idx);
+    const nameEl    = document.getElementById("pdf-name" + idx);
+    const labelWrap = document.getElementById("pdf-label" + idx);
+
+    if (removeDynamic && idx > 3) {
+        box.remove();
+        updatePdfHelpText();
+        return;
+    }
+
+    if (input) input.value = "";
+    if (labelWrap) labelWrap.style.display = "";
+    if (nameEl) nameEl.textContent = "Sin archivo";
+    box.classList.remove("has-file");
+}
+
+function bindPdfBox(idx) {
+    const input     = document.getElementById("pdf" + idx);
+    const box       = document.getElementById("pdf-box" + idx);
+    const nameEl    = document.getElementById("pdf-name" + idx);
+    const labelWrap = document.getElementById("pdf-label" + idx);
+    const rmBtn     = box.querySelector(".rm-btn");
+
+    input.addEventListener("change", function () {
+        const archivo = this.files[0];
+        if (!archivo) return;
+
+        labelWrap.style.display = "none";
+        nameEl.textContent = archivo.name;
+        box.classList.add("has-file");
+    });
+
+    rmBtn.addEventListener("click", function (e) {
+        e.stopPropagation();
+        clearPdfBox(box, idx, true);
+    });
+}
+
+for (let i = 1; i <= 3; i++) bindPdfBox(i);
+
+document.getElementById("btn-add-pdf").addEventListener("click", () => {
+    totalPdfBoxes++;
+    const idx = totalPdfBoxes;
+
+    const box = document.createElement("div");
+    box.className = "file-box pdf-box";
+    box.id = "pdf-box" + idx;
+    box.innerHTML = `
+        <div class="label-wrap" id="pdf-label${idx}">
+            <span class="ico">📄</span>
+            <label for="pdf${idx}">PDF ${idx}</label>
+        </div>
+        <input id="pdf${idx}" type="file" accept=".pdf,application/pdf">
+        <button type="button" class="rm-btn" data-pdf-idx="${idx}">✕</button>
+        <div class="file-name" id="pdf-name${idx}">Sin archivo</div>
+    `;
+
+    document.getElementById("pdf-grid").appendChild(box);
+    bindPdfBox(idx);
+    updatePdfHelpText();
+});
+
+function updatePdfHelpText() {
+    const total = document.querySelectorAll("#pdf-grid .file-box").length;
+    document.getElementById("pdf-help-text").textContent =
+        `Los PDF adjuntos se agregarán al final del informe como hojas de continuación (${total} campo${total !== 1 ? "s" : ""} disponible${total !== 1 ? "s" : ""}). No son obligatorios.`;
 }
 
 // ── Botón volver ──
@@ -721,14 +888,20 @@ document.getElementById("form").addEventListener("submit", async e => {
         .map(inp => inp.value.trim())
         .filter(Boolean);
 
-    // Evitar duplicar la OT principal o repetir OTs ligadas
     const otsUnicasAdicionales = [...new Set(otsAdicionales)].filter(val => val !== ot);
     const todasLasOts = [ot, ...otsUnicasAdicionales];
 
-    // Recolectar TODAS las imágenes (fijas + dinámicas)
-    const imagenes = Array.from(
-        document.querySelectorAll("#file-grid .file-box input[type='file']")
-    ).map(inp => inp.files[0]).filter(Boolean);
+    // Recolectar imágenes en orden (conservando índice/slot)
+    const imageInputs = Array.from(document.querySelectorAll("#file-grid .file-box input[type='file']"));
+    const imagenes = imageInputs
+        .map((inp, idx) => ({ slot: idx + 1, file: inp.files[0] }))
+        .filter(item => Boolean(item.file));
+
+    // Recolectar PDFs en orden
+    const pdfInputs = Array.from(document.querySelectorAll("#pdf-grid .file-box input[type='file']"));
+    const pdfs = pdfInputs
+        .map((inp, idx) => ({ slot: idx + 1, file: inp.files[0] }))
+        .filter(item => Boolean(item.file));
 
     if (!ot || !solicitante || !tipoContrato || !numeroContrato || !cliente) {
         msg.className = "msg error";
@@ -736,10 +909,20 @@ document.getElementById("form").addEventListener("submit", async e => {
         return;
     }
 
-    for (const img of imagenes) {
-        if (img.type !== "image/jpeg" && img.type !== "image/png") {
+    const allowedImageTypes = ["image/jpeg", "image/png", "image/webp"];
+    for (const item of imagenes) {
+        if (!allowedImageTypes.includes(item.file.type)) {
             msg.className = "msg error";
-            msg.innerHTML = "Solo se permiten imágenes JPG o PNG.";
+            msg.innerHTML = `El archivo "${item.file.name}" no es una imagen válida (JPG, PNG o WEBP).`;
+            return;
+        }
+    }
+
+    for (const item of pdfs) {
+        const isPdf = item.file.type === "application/pdf" || item.file.name.toLowerCase().endsWith(".pdf");
+        if (!isPdf) {
+            msg.className = "msg error";
+            msg.innerHTML = `El archivo "${item.file.name}" no es un PDF válido.`;
             return;
         }
     }
@@ -755,9 +938,17 @@ document.getElementById("form").addEventListener("submit", async e => {
     formData.append("numeroContrato", numeroContrato);
     formData.append("cliente", cliente);
     formData.append("comentarios", comentarios);
+    formData.append("totalImagenes", String(imagenes.length));
+    formData.append("totalPdfs", String(pdfs.length));
 
-    imagenes.forEach((img, index) => {
-        formData.append("imagen" + (index + 1), img);
+    imagenes.forEach((item, index) => {
+        formData.append("imagen" + (index + 1), item.file, item.file.name);
+        formData.append("imagen" + (index + 1) + "_slot", String(item.slot));
+    });
+
+    pdfs.forEach((item, index) => {
+        formData.append("pdf" + (index + 1), item.file, item.file.name);
+        formData.append("pdf" + (index + 1) + "_slot", String(item.slot));
     });
 
     msg.className = "msg";
@@ -776,27 +967,24 @@ document.getElementById("form").addEventListener("submit", async e => {
             ? `${ot} (ligadas: ${otsUnicasAdicionales.join(", ")})`
             : ot;
 
-        // Resetear formulario: limpiar OTs ligadas, eliminar cajas dinámicas y limpiar fijas
+        // Resetear formulario
         document.getElementById("form").reset();
         document.getElementById("extra-ots-list").innerHTML = "";
         extraOtCount = 0;
 
         document.querySelectorAll("#file-grid .file-box").forEach((b, i) => {
-            const n = i + 1;
-            if (n > 5) {
-                b.remove();
-            } else {
-                const p = document.getElementById("prev" + n);
-                p.src = "";
-                p.style.display = "none";
-                b.querySelector(".label-wrap").style.display = "";
-                document.getElementById("name" + n).textContent = "Sin archivo";
-                b.classList.remove("has-file");
-            }
+            clearImageBox(b, i + 1, true);
         });
         totalBoxes = 5;
+        updateImageHelpText();
+
+        document.querySelectorAll("#pdf-grid .file-box").forEach((b, i) => {
+            clearPdfBox(b, i + 1, true);
+        });
+        totalPdfBoxes = 3;
+        updatePdfHelpText();
+
         document.getElementById("correoVisible").value = "";
-        updateHelpText();
 
         document.getElementById("success-ot").textContent = resumenOts;
         document.getElementById("form").style.display = "none";
