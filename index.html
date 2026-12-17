@@ -574,7 +574,7 @@ button[type="submit"]:disabled { opacity: .6; cursor: not-allowed; }
         <div class="col-datos">
             <div class="input-group">
                 <span>N° OT Principal</span>
-                <input id="ot" type="text" placeholder="Ej: 32249" required autocomplete="off">
+                <input id="ot" type="text" inputmode="numeric" pattern="[0-9]+" placeholder="Ej: 32249" required autocomplete="off">
 
                 <div class="extra-ots-box" id="extra-ots-list"></div>
 
@@ -583,7 +583,7 @@ button[type="submit"]:disabled { opacity: .6; cursor: not-allowed; }
                         ➕ Agregar OT ligada
                     </button>
                     <p class="ot-help">
-                        La OT principal aporta los datos del vehículo; las ligadas suman ítems y montos.
+                        Solo números. La OT principal aporta los datos del vehículo; las ligadas suman ítems y montos.
                     </p>
                 </div>
             </div>
@@ -784,6 +784,17 @@ const correosSolicitantes = {
     "Daniel": "daniel.orellana@carflex.cl"
 };
 
+function enforceNumericOnly(inputEl) {
+    inputEl.addEventListener("input", () => {
+        const cleaned = inputEl.value.replace(/\D+/g, "");
+        if (inputEl.value !== cleaned) {
+            inputEl.value = cleaned;
+        }
+    });
+}
+
+enforceNumericOnly(document.getElementById("ot"));
+
 // ── OTs ligadas dinámicas ──
 let extraOtCount = 0;
 
@@ -799,9 +810,12 @@ document.getElementById("btn-add-ot").addEventListener("click", () => {
     const row = document.createElement("div");
     row.className = "extra-ot-row";
     row.innerHTML = `
-        <input type="text" class="extra-ot-input" placeholder="OT ligada" autocomplete="off">
+        <input type="text" class="extra-ot-input" inputmode="numeric" pattern="[0-9]+" placeholder="OT ligada" autocomplete="off">
         <button type="button" class="rm-ot-btn" title="Quitar OT ligada">✕</button>
     `;
+
+    const extraInput = row.querySelector(".extra-ot-input");
+    enforceNumericOnly(extraInput);
 
     row.querySelector(".rm-ot-btn").addEventListener("click", () => {
         row.remove();
@@ -1023,6 +1037,12 @@ document.getElementById("form").addEventListener("submit", async e => {
     if (!ot || !solicitante || !tipoContrato || !numeroContrato || !cliente) {
         msg.className = "msg error";
         msg.innerHTML = "Debe completar todos los campos obligatorios.";
+        return;
+    }
+
+    if (!/^\d+$/.test(ot) || otsUnicasAdicionales.some(val => !/^\d+$/.test(val))) {
+        msg.className = "msg error";
+        msg.innerHTML = "Los números de OT deben contener solo dígitos (sin letras ni símbolos).";
         return;
     }
 
